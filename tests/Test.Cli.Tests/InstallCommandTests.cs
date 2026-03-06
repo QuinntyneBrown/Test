@@ -160,9 +160,19 @@ public class InstallCommandTests : IDisposable
     }
 
     [Fact]
+    public void Install_CreatesTestSubdirectory()
+    {
+        var installer = new SkillInstaller(_installerLogger);
+
+        installer.Install(_tempDir);
+
+        Assert.True(Directory.Exists(Path.Combine(_tempDir, ".claude", "skills", "test")));
+    }
+
+    [Fact]
     public void Install_DoesNotFailIfDirectoryAlreadyExists()
     {
-        var skillsDir = Path.Combine(_tempDir, ".claude", "skills");
+        var skillsDir = Path.Combine(_tempDir, ".claude", "skills", "test");
         Directory.CreateDirectory(skillsDir);
 
         var installer = new SkillInstaller(_installerLogger);
@@ -179,22 +189,32 @@ public class InstallCommandTests : IDisposable
     #region L2-2.4: Skill File Creation
 
     [Fact]
-    public void Install_CreatesTestMdFile()
+    public void Install_CreatesSkillMdFile()
     {
         var installer = new SkillInstaller(_installerLogger);
 
         var filePath = installer.Install(_tempDir);
 
         Assert.True(File.Exists(filePath));
-        Assert.EndsWith("test.md", filePath);
+        Assert.EndsWith("SKILL.md", filePath);
+    }
+
+    [Fact]
+    public void Install_FileIsNamedSKILLmd()
+    {
+        var installer = new SkillInstaller(_installerLogger);
+
+        var filePath = installer.Install(_tempDir);
+
+        Assert.Equal("SKILL.md", Path.GetFileName(filePath));
     }
 
     [Fact]
     public void Install_OverwritesExistingFile()
     {
-        var skillsDir = Path.Combine(_tempDir, ".claude", "skills");
+        var skillsDir = Path.Combine(_tempDir, ".claude", "skills", "test");
         Directory.CreateDirectory(skillsDir);
-        var filePath = Path.Combine(skillsDir, "test.md");
+        var filePath = Path.Combine(skillsDir, "SKILL.md");
         File.WriteAllText(filePath, "old content");
 
         var installer = new SkillInstaller(_installerLogger);
@@ -298,6 +318,17 @@ public class InstallCommandTests : IDisposable
     }
 
     [Fact]
+    public void Install_FrontMatterContainsUserInvocable()
+    {
+        var installer = new SkillInstaller(_installerLogger);
+
+        var filePath = installer.Install(_tempDir);
+        var content = File.ReadAllText(filePath);
+
+        Assert.Contains("user-invocable: true", content);
+    }
+
+    [Fact]
     public void Install_ContentStartsWithFrontMatterAndEndsWithStep7()
     {
         var installer = new SkillInstaller(_installerLogger);
@@ -306,6 +337,7 @@ public class InstallCommandTests : IDisposable
         var content = File.ReadAllText(filePath);
 
         Assert.StartsWith("---\nname: test\n", content);
+        Assert.Contains("user-invocable: true", content);
         Assert.Contains("### Step 7: Five-Pass Validation Loop", content);
         Assert.Contains("10. If after 5 passes there are still failures, report the remaining issues clearly.", content);
     }
@@ -602,7 +634,7 @@ public class InstallCommandTests : IDisposable
         Assert.Equal(0, exitCode);
         var output = stdout.ToString();
         Assert.Contains("Skill installed successfully", output);
-        Assert.Contains("test.md", output);
+        Assert.Contains("SKILL.md", output);
     }
 
     [Fact]
@@ -689,12 +721,12 @@ public class InstallCommandTests : IDisposable
         handler.Execute(_tempDir, stdout, stderr);
         handler.Execute(_tempDir, new StringWriter(), new StringWriter());
 
-        var skillsDir = Path.Combine(_tempDir, ".claude", "skills");
+        var skillsDir = Path.Combine(_tempDir, ".claude", "skills", "test");
         var files = Directory.GetFiles(skillsDir);
 
-        // Should only have test.md, no backup or duplicate files
+        // Should only have SKILL.md, no backup or duplicate files
         Assert.Single(files);
-        Assert.EndsWith("test.md", files[0]);
+        Assert.EndsWith("SKILL.md", files[0]);
     }
 
     [Fact]
@@ -706,10 +738,10 @@ public class InstallCommandTests : IDisposable
         var handler = new InstallCommandHandler(detector, installer, _handlerLogger);
 
         handler.Execute(_tempDir, new StringWriter(), new StringWriter());
-        var contentAfterFirst = File.ReadAllText(Path.Combine(_tempDir, ".claude", "skills", "test.md"));
+        var contentAfterFirst = File.ReadAllText(Path.Combine(_tempDir, ".claude", "skills", "test", "SKILL.md"));
 
         handler.Execute(_tempDir, new StringWriter(), new StringWriter());
-        var contentAfterSecond = File.ReadAllText(Path.Combine(_tempDir, ".claude", "skills", "test.md"));
+        var contentAfterSecond = File.ReadAllText(Path.Combine(_tempDir, ".claude", "skills", "test", "SKILL.md"));
 
         Assert.Equal(contentAfterFirst, contentAfterSecond);
     }

@@ -8,7 +8,7 @@
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>test-cli</ToolCommandName>
     <PackageId>QuinntyneBrown.Test.Cli</PackageId>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Authors>Test.Cli Contributors</Authors>
     <Description>A CLI tool that installs Claude Code skills for test automation and validation.</Description>
   </PropertyGroup>

@@ -16,8 +16,8 @@ public class SkillInstaller : ISkillInstaller
 
     public string Install(string projectRoot)
     {
-        var skillsDir = Path.Combine(projectRoot, ".claude", "skills");
-        var skillFilePath = Path.Combine(skillsDir, "test.md");
+        var skillsDir = Path.Combine(projectRoot, ".claude", "skills", "test");
+        var skillFilePath = Path.Combine(skillsDir, "SKILL.md");
 
         // Create directory hierarchy if it doesn't exist
         if (!Directory.Exists(skillsDir))
@@ -47,6 +47,7 @@ public class SkillInstaller : ISkillInstaller
             ---
             name: test
             description: Run all automated tests, validate acceptance criteria coverage, audit frontend UI, and ensure everything passes across multiple validation runs.
+            user-invocable: true
             ---
 
             # test
